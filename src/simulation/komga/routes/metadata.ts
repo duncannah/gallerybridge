@@ -1,42 +1,14 @@
 import { Hono } from "hono";
 
+import type { KomgaAuthEnv } from "../auth";
 import { LIBRARY_ID } from "../identity";
 import type { KomgaState } from "../state";
-import { StatusCodes } from "./shared";
 
-const BASIC_AUTH = /^Basic\s+(?<credentials>\S+)$/iu;
-
-const basicUsername = (authorization: string): string | null => {
-	const credentials = BASIC_AUTH.exec(authorization)?.groups?.credentials;
-	if (!credentials) {
-		return null;
-	}
-
-	try {
-		const decoded = Buffer.from(atob(credentials), "latin1").toString("utf8");
-		const separator = decoded.indexOf(":");
-		if (separator < 1) {
-			return null;
-		}
-
-		return decoded.slice(0, separator);
-	} catch {
-		return null;
-	}
-};
-
-export const metadataRoutes = (state: KomgaState): Hono => {
-	const app = new Hono();
+export const metadataRoutes = (state: KomgaState): Hono<KomgaAuthEnv> => {
+	const app = new Hono<KomgaAuthEnv>();
 
 	app.get("/v2/users/me", (c) => {
-		// Aidoku expects this check lol
-		const username = basicUsername(c.req.header("Authorization") ?? "");
-		if (!username) {
-			c.header("WWW-Authenticate", 'Basic realm="GalleryBridge"');
-
-			return c.json({ error: "Unauthorized" }, StatusCodes.unauthorized);
-		}
-
+		const username = c.get("username");
 		return c.json({
 			id: username,
 			email: username,

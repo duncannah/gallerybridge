@@ -10,7 +10,7 @@ const createApp = (searchPath = process.env.SEARCH_PATH ?? "."): Hono => {
 	const server = new Hono();
 	server.use("*", requestDebug);
 	server.get("/", (c) => c.text("GalleryBridge"));
-	server.route("/api", createKomgaApi(application));
+	server.route("/api", createKomgaApi(application, process.env.AUTH_CREDENTIALS));
 
 	return server;
 };

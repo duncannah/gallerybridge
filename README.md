@@ -9,6 +9,7 @@ TODO
 - `SEARCH_PATH`: Path to the directory
 - `THUMBNAIL_BLUR_BACKGROUND`: Fit the cover into a 2:3 portrait frame, commonly used by clients (default: `true`)
 - `THUMBNAIL_CACHE_PATH`: Directory for cached thumbnails (default: system temporary directory; Docker: `/cache/thumbnails`)
+- `AUTH_CREDENTIALS`: Optional Komga credentials in `username:password-hash` format. Supported hashes are Argon2id, Argon2i, Argon2d, and bcrypt.
 
 Example compose:
 
@@ -38,4 +39,4 @@ volumes:
 
 Smallest possible implementation of the [Komga](https://github.com/gotson/komga) API, enough to keep [Aidoku](https://github.com/Aidoku/Aidoku) happy for basic reading.
 
-Any credentials are accepted.
+If `AUTH_CREDENTIALS` is set, both the username and password must match. Otherwise, any credentials are accepted.
